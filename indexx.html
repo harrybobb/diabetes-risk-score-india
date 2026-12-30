@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="dark" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diabetes Mellitus Risk Predictor — IDRS • FINDRISC • ADA</title>
+  <style>
+    :root {
+      --canvas-default: #0d1117;
+      --canvas-subtle: #161b22;
+      --canvas-inset: #010409;
+      --border-default: #30363d;
+      --border-muted: #21262d;
+      --fg-default: #e6edf3;
+      --fg-muted: #8b949e;
+      --accent-fg: #58a6ff;
+      --btn-primary-bg: #238636;
+      --btn-primary-hover: #2ea043;
+      --btn-primary-border: rgba(240, 246, 252, 0.1);
+
+      --success-fg: #3fb950;
+      --success-subtle: rgba(46, 160, 67, 0.15);
+      --success-muted: rgba(46, 160, 67, 0.4);
+
+      --attention-fg: #d29922;
+      --attention-subtle: rgba(187, 128, 9, 0.15);
+      --attention-muted: rgba(187, 128, 9, 0.4);
+
+      --danger-fg: #f85149;
+      --danger-subtle: rgba(248, 81, 73, 0.15);
+      --danger-muted: rgba(248, 81, 73, 0.4);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--canvas-default);
+      color: var(--fg-default);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* BLOCK 1: HEADER */
+    header {
+      background-color: var(--canvas-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--fg-default);
+    }
+    .gh-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 2em;
+      border: 1px solid var(--border-default);
+      color: var(--fg-muted);
+      background: var(--canvas-default);
+    }
+    header .subtitle {
+      margin: 0 0 10px;
+      color: var(--fg-muted);
+      font-size: 14px;
+    }
+    header .disclaimer {
+      margin: 0;
+      font-size: 12px;
+      color: var(--attention-fg);
+      background: var(--attention-subtle);
+      border: 1px solid var(--attention-muted);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    /* 2-COLUMN LAYOUT */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      background-color: var(--canvas-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .box-header {
+      padding: 12px 16px;
+      background-color: var(--canvas-subtle);
+      border-bottom: 1px solid var(--border-default);
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--fg-default);
+    }
+    .box-body {
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 20px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--fg-default);
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--fg-default);
+      background-color: var(--canvas-default);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent-fg);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.25);
+    }
+
+    .input-with-unit {
+      display: grid;
+      grid-template-columns: 1fr 115px;
+      gap: 8px;
+    }
+    .ft-in-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      margin: 0;
+      cursor: pointer;
+    }
+    input[type="radio"] {
+      accent-color: var(--accent-fg);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-top: 4px;
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg-default);
+    }
+
+    .bmi-pill {
+      background-color: var(--canvas-default);
+      border: 1px solid var(--border-default);
+      border-left: 3px solid var(--accent-fg);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: var(--fg-muted);
+    }
+    .bmi-pill strong { color: var(--fg-default); }
+
+    .hidden { display: none !important; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 16px;
+      margin-top: 8px;
+      background-color: var(--btn-primary-bg);
+      color: #ffffff;
+      border: 1px solid var(--btn-primary-border);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .btn-primary:hover { background-color: var(--btn-primary-hover); }
+
+    /* RESULTS */
+    .placeholder {
+      background-color: var(--canvas-default);
+      border: 1px dashed var(--border-default);
+      border-radius: 6px;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--fg-muted);
+    }
+
+    .risk-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 6px;
+      border: 1px solid;
+      margin-bottom: 14px;
+    }
+    .risk-low { background: var(--success-subtle); border-color: var(--success-muted); color: var(--success-fg); }
+    .risk-mod { background: var(--attention-subtle); border-color: var(--attention-muted); color: var(--attention-fg); }
+    .risk-high { background: var(--danger-subtle); border-color: var(--danger-muted); color: var(--danger-fg); }
+
+    .risk-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .risk-pct {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-default);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border-muted);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 520px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+    .metric-box {
+      background-color: var(--canvas-default);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .metric-label { font-size: 11px; color: var(--fg-muted); font-weight: 600; text-transform: uppercase; }
+    .metric-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin: 4px 0; color: var(--fg-default); }
+    .metric-sub { font-size: 12px; font-weight: 600; color: var(--accent-fg); }
+
+    .subhead {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-default);
+      margin: 14px 0 8px;
+    }
+
+    ul.list {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      color: var(--fg-muted);
+    }
+    ul.list li { margin-bottom: 6px; }
+    ul.list li strong { color: var(--fg-default); }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 2em;
+      border: 1px solid var(--border-default);
+      color: var(--fg-muted);
+      margin-left: 4px;
+    }
+
+    .panel {
+      background-color: var(--canvas-default);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--fg-default);
+    }
+
+    /* VIVA NOTES */
+    details.viva {
+      margin-top: 20px;
+      background-color: var(--canvas-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 12px 16px;
+    }
+    details.viva summary {
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--fg-default);
+    }
+    details.viva ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+    details.viva li { margin-bottom: 6px; }
+    details.viva strong { color: var(--fg-default); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- BLOCK 1: HEADER -->
+    <header>
+      <div class="header-top">
+        <h1>Type 2 Diabetes Mellitus Risk Predictor</h1>
+        <span class="gh-badge">IDRS • FINDRISC • ADA</span>
+      </div>
+      <p class="subtitle">Multi-score Indian clinical screening web app combining validated population risk models with personalized lifestyle & lab guidance.</p>
+      <p class="disclaimer">⚠️ Screening tool only — not a medical diagnosis. Moderate and high-risk results require confirmatory lab testing (FPG / HbA1c / OGTT) with a physician.</p>
+    </header>
+
+    <div class="grid">
+      <!-- BLOCK 2: INPUT FORM (LEFT) -->
+      <div class="box">
+        <div class="box-header">Patient Assessment Form</div>
+        <div class="box-body">
+
+          <div class="section-title">Section 1: Basic Details</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Sex</label>
+              <div class="radio-group">
+                <label><input type="radio" name="sex" value="Male" checked onchange="updateUI()"> Male</label>
+                <label><input type="radio" name="sex" value="Female" onchange="updateUI()"> Female</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="age">Age (years)</label>
+              <input type="number" id="age" min="18" max="100" value="42" />
+            </div>
+          </div>
+
+          <!-- Height with cm / ft+in / inches -->
+          <div class="field">
+            <label>Height</label>
+            <div class="input-with-unit">
+              <div id="heightSingleWrap">
+                <input type="number" id="heightSingle" min="50" max="250" step="0.5" value="170" oninput="updateMetrics()" />
+              </div>
+              <div id="heightFtInWrap" class="ft-in-grid hidden">
+                <input type="number" id="heightFt" min="3" max="8" step="1" value="5" placeholder="ft" oninput="updateMetrics()" />
+                <input type="number" id="heightIn" min="0" max="11.9" step="0.5" value="7" placeholder="in" oninput="updateMetrics()" />
+              </div>
+              <select id="heightUnit" onchange="onHeightUnitChange()">
+                <option value="cm" selected>cm</option>
+                <option value="ft_in">ft + in</option>
+                <option value="in">inches</option>
+              </select>
+            </div>
+            <div id="heightHint" class="hint"></div>
+          </div>
+
+          <!-- Weight with kg / lbs -->
+          <div class="field">
+            <label>Weight</label>
+            <div class="input-with-unit">
+              <input type="number" id="weightVal" min="20" max="450" step="0.5" value="74" oninput="updateMetrics()" />
+              <select id="weightUnit" onchange="onWeightUnitChange()">
+                <option value="kg" selected>kg</option>
+                <option value="lbs">lbs</option>
+              </select>
+            </div>
+            <div id="weightHint" class="hint"></div>
+          </div>
+
+          <div id="bmiDisplay" class="bmi-pill"></div>
+
+          <div class="section-title">Section 2: Body Measurement</div>
+          <div class="hint" style="margin-bottom:8px;">📏 Measure waist at <strong>navel level</strong>, standing upright, after a <strong>normal breath out</strong>.</div>
+          <div class="field">
+            <label>Waist Circumference</label>
+            <div class="input-with-unit">
+              <div id="waistSingleWrap">
+                <input type="number" id="waistSingle" min="15" max="200" step="0.5" value="91.5" oninput="updateMetrics()" />
+              </div>
+              <div id="waistFtInWrap" class="ft-in-grid hidden">
+                <input type="number" id="waistFt" min="1" max="6" step="1" value="3" placeholder="ft" oninput="updateMetrics()" />
+                <input type="number" id="waistIn" min="0" max="11.9" step="0.5" value="0" placeholder="in" oninput="updateMetrics()" />
+              </div>
+              <select id="waistUnit" onchange="onWaistUnitChange()">
+                <option value="cm" selected>cm</option>
+                <option value="in">inches</option>
+                <option value="ft_in">ft + in</option>
+              </select>
+            </div>
+            <div id="waistHint" class="hint"></div>
+          </div>
+
+          <div class="section-title">Section 3: Family & Medical History</div>
+          <div class="field">
+            <label for="family">Family history of diabetes</label>
+            <select id="family">
+              <option value="None">None</option>
+              <option value="One parent">One parent</option>
+              <option value="Both parents">Both parents</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pastSugar">Past high blood sugar (any test / checkup)?</label>
+            <select id="pastSugar">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+              <option value="Never tested">Never tested</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Take blood pressure medicine regularly?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="bpMeds" value="No" checked> No</label>
+              <label><input type="radio" name="bpMeds" value="Yes"> Yes</label>
+            </div>
+          </div>
+          <div class="field hidden" id="gdmField">
+            <label>History of Gestational Diabetes (high sugar during pregnancy)?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="gdm" value="No" checked> No</label>
+              <label><input type="radio" name="gdm" value="Yes"> Yes</label>
+            </div>
+          </div>
+
+          <div class="section-title">Section 4: Lifestyle</div>
+          <div class="row-2">
+            <div class="field">
+              <label for="exerciseLevel">Exercise Level</label>
+              <select id="exerciseLevel">
+                <option value="Vigorous">Vigorous exercise</option>
+                <option value="Moderate" selected>Moderate exercise</option>
+                <option value="Mild">Mild exercise</option>
+                <option value="None">No exercise</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="workActivity">Professional / Daily Activity</label>
+              <select id="workActivity">
+                <option value="Very Active">Very active (heavy manual labor)</option>
+                <option value="Active">Active (walking / standing most of day)</option>
+                <option value="Moderate" selected>Moderately active (mixed)</option>
+                <option value="Sedentary">Sedentary (desk job / sitting)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Do you eat vegetables / fruits daily?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="veg" value="Every day" checked> Every day</label>
+              <label><input type="radio" name="veg" value="Not every day"> Not every day</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Do you smoke (cigarettes / cigars / bidis)?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="smoking" value="No" checked onchange="updateUI()"> No</label>
+              <label><input type="radio" name="smoking" value="Yes" onchange="updateUI()"> Yes</label>
+            </div>
+          </div>
+          <div class="field hidden" id="smokeCountField">
+            <label for="smokesPerWeek">How many cigarettes / cigars per week?</label>
+            <input type="number" id="smokesPerWeek" min="1" max="300" value="14" />
+          </div>
+
+          <div class="field">
+            <label>Do you drink alcohol?</label>
+            <div class="radio-group">
+              <label><input type="radio" name="drinking" value="No" checked onchange="updateUI()"> No</label>
+              <label><input type="radio" name="drinking" value="Yes" onchange="updateUI()"> Yes</label>
+            </div>
+          </div>
+          <div class="row-2 hidden" id="drinkDetailsField">
+            <div class="field">
+              <label for="drinkFreq">Drinking frequency</label>
+              <select id="drinkFreq">
+                <option value="Occasionally">Occasionally</option>
+                <option value="1–2 days/week">1–2 days/week</option>
+                <option value="3–5 days/week">3–5 days/week</option>
+                <option value="Daily">Daily</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="drinkLitres">Approx. litres / week</label>
+              <input type="number" id="drinkLitres" min="0.1" max="25" step="0.1" value="1.0" />
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="calculateAll()">Calculate Diabetes Risk</button>
+        </div>
+      </div>
+
+      <!-- BLOCK 4 & 5: RESULT + PERSONALIZED ADVICE (RIGHT) -->
+      <div class="box">
+        <div class="box-header">Risk Assessment & Personalized Action Plan</div>
+        <div class="box-body">
+          <div id="placeholder" class="placeholder">
+            Complete Sections 1–4 and click <strong>Calculate Diabetes Risk</strong> to view your validated IDRS, FINDRISC, and ADA scores, score drivers, lab test recommendations, and personalized advice.
+          </div>
+
+          <div id="resultPanel" class="hidden">
+            <div id="riskBanner" class="risk-banner">
+              <div id="riskTitle" class="risk-title"></div>
+              <div id="findriscPctLine" class="risk-pct"></div>
+            </div>
+
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+            <div class="metrics">
+              <div class="metric-box">
+                <div class="metric-label">IDRS (Indian)</div>
+                <div id="mIdrs" class="metric-val"></div>
+                <div id="mIdrsTier" class="metric-sub"></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">FINDRISC</div>
+                <div id="mFin" class="metric-val"></div>
+                <div id="mFinTier" class="metric-sub"></div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">ADA Score</div>
+                <div id="mAda" class="metric-val"></div>
+                <div id="mAdaTier" class="metric-sub"></div>
+              </div>
+            </div>
+
+            <div class="subhead">Why You Got This Score (Risk Breakdown)</div>
+            <ul id="reasonsList" class="list"></ul>
+
+            <!-- BLOCK 5: LAB TESTS & PERSONALIZED ADVICE -->
+            <div class="panel" id="labPanel">
+              <h3>Recommended Lab Tests</h3>
+              <ul id="labTestsList" class="list" style="margin-bottom:0;"></ul>
+            </div>
+
+            <div class="panel" id="advicePanel">
+              <h3>Personalized Advice (Tailored to Your Profile)</h3>
+              <ul id="adviceList" class="list" style="margin-bottom:0;"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIVA / RESEARCH NOTES -->
+    <details class="viva">
+      <summary>Indian Research Evidence & Clinical Methodology (Viva Reference)</summary>
+      <ul>
+        <li><strong>IDRS (Mohan et al., CURES, <em>JAPI</em> 2005):</strong> Validated in Chennai using age, Indian waist cutoffs, family history, and combined exercise + occupational activity. At score ≥ 60: Sensitivity <strong>72.5%</strong>, Specificity <strong>60.1%</strong>.</li>
+        <li><strong>Pawar et al. (2017, Maharashtra, n = 763, <em>J Family Med Prim Care</em>):</strong> IDRS had higher sensitivity (<strong>78.95%</strong>, specificity 56.14%, OR 4.79, CUI 0.54), whereas FINDRISC had higher specificity (<strong>89.66%</strong>, sensitivity 55.26%, OR 10.70, CUI <strong>0.86 — excellent</strong>).</li>
+        <li><strong>Doddamani et al. (2021, Mysuru, South India, n = 160, <em>J Lab Physicians</em>):</strong> Evaluated ADA, IDRS, and FINDRISC against FBS/RBS and HbA1c (diabetes prevalence 11.9%). Only <strong>ADA (≥ 5)</strong> showed a statistically significant difference between low- and high-risk subjects (<em>p</em> = 0.05). Authors recommended adding <strong>GDM</strong> and <strong>hypertension</strong> to IDRS to improve sensitivity.</li>
+        <li><strong>Asian Indian BMI Cutoffs (Misra et al., 2009):</strong> Overweight ≥ 23.0 kg/m², Obese ≥ 25.0 kg/m².</li>
+        <li><strong>Framingham (Wilson et al., 2007):</strong> Excluded from scoring because it was derived in a US white cohort and requires lab markers (HDL, triglycerides, impaired fasting glucose) to achieve AROC 0.85.</li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- BLOCK 3: SCORING & CONVERSION LOGIC -->
+  <script>
+    function getRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : "";
+    }
+
+    // --- UNIT CONVERTERS (Always return normalized metric: cm / kg) ---
+    function getHeightCm() {
+      const unit = document.getElementById("heightUnit").value;
+      if (unit === "cm") return parseFloat(document.getElementById("heightSingle").value) || 0;
+      if (unit === "in") return (parseFloat(document.getElementById("heightSingle").value) || 0) * 2.54;
+      const ft = parseFloat(document.getElementById("heightFt").value) || 0;
+      const inch = parseFloat(document.getElementById("heightIn").value) || 0;
+      return (ft * 12 + inch) * 2.54;
+    }
+
+    function getWeightKg() {
+      const unit = document.getElementById("weightUnit").value;
+      const val = parseFloat(document.getElementById("weightVal").value) || 0;
+      return unit === "lbs" ? val * 0.45359237 : val;
+    }
+
+    function getWaistCm() {
+      const unit = document.getElementById("waistUnit").value;
+      if (unit === "cm") return parseFloat(document.getElementById("waistSingle").value) || 0;
+      if (unit === "in") return (parseFloat(document.getElementById("waistSingle").value) || 0) * 2.54;
+      const ft = parseFloat(document.getElementById("waistFt").value) || 0;
+      const inch = parseFloat(document.getElementById("waistIn").value) || 0;
+      return (ft * 12 + inch) * 2.54;
+    }
+
+    function onHeightUnitChange() {
+      const unit = document.getElementById("heightUnit").value;
+      const singleWrap = document.getElementById("heightSingleWrap");
+      const ftInWrap = document.getElementById("heightFtInWrap");
+      const single = document.getElementById("heightSingle");
+
+      if (unit === "ft_in") {
+        singleWrap.classList.add("hidden");
+        ftInWrap.classList.remove("hidden");
+      } else {
+        ftInWrap.classList.add("hidden");
+        singleWrap.classList.remove("hidden");
+        if (unit === "cm") single.value = "170";
+        if (unit === "in") single.value = "67";
+      }
+      updateMetrics();
+    }
+
+    function onWeightUnitChange() {
+      const unit = document.getElementById("weightUnit").value;
+      const input = document.getElementById("weightVal");
+      input.value = unit === "lbs" ? "163" : "74";
+      updateMetrics();
+    }
+
+    function onWaistUnitChange() {
+      const unit = document.getElementById("waistUnit").value;
+      const singleWrap = document.getElementById("waistSingleWrap");
+      const ftInWrap = document.getElementById("waistFtInWrap");
+      const single = document.getElementById("waistSingle");
+
+      if (unit === "ft_in") {
+        singleWrap.classList.add("hidden");
+        ftInWrap.classList.remove("hidden");
+      } else {
+        ftInWrap.classList.add("hidden");
+        singleWrap.classList.remove("hidden");
+        if (unit === "cm") single.value = "91.5";
+        if (unit === "in") single.value = "36";
+      }
+      updateMetrics();
+    }
+
+    function getIndianBMICategory(bmi) {
+      if (bmi < 18.5) return "Underweight";
+      if (bmi < 23.0) return "Normal";
+      if (bmi < 25.0) return "Overweight";
+      return "Obese";
+    }
+
+    function updateMetrics() {
+      const hCm = getHeightCm();
+      const wKg = getWeightKg();
+      const waistCm = getWaistCm();
+
+      document.getElementById("heightHint").innerHTML = hCm > 0
+        ? `Using: <span class="mono">${hCm.toFixed(1)} cm</span> (${(hCm / 2.54).toFixed(1)} in)`
+        : "Enter a valid height.";
+
+      document.getElementById("weightHint").innerHTML = wKg > 0
+        ? `Using: <span class="mono">${wKg.toFixed(1)} kg</span> (${(wKg / 0.45359237).toFixed(1)} lbs)`
+        : "Enter a valid weight.";
+
+      document.getElementById("waistHint").innerHTML = waistCm > 0
+        ? `Using: <span class="mono">${waistCm.toFixed(1)} cm</span> (${(waistCm / 2.54).toFixed(1)} in)`
+        : "Enter a valid waist circumference.";
+
+      if (hCm > 50 && wKg > 15) {
+        const bmi = wKg / Math.pow(hCm / 100, 2);
+        const cat = getIndianBMICategory(bmi);
+        document.getElementById("bmiDisplay").innerHTML =
+          `Auto-calculated BMI: <strong>${bmi.toFixed(1)} kg/m²</strong> (${cat} — Indian cutoffs: Overweight ≥ 23, Obese ≥ 25)`;
+      } else {
+        document.getElementById("bmiDisplay").innerHTML = "Enter valid height and weight to compute BMI.";
+      }
+    }
+
+    function updateUI() {
+      document.getElementById("gdmField").classList.toggle("hidden", getRadio("sex") !== "Female");
+      document.getElementById("smokeCountField").classList.toggle("hidden", getRadio("smoking") !== "Yes");
+      document.getElementById("drinkDetailsField").classList.toggle("hidden", getRadio("drinking") !== "Yes");
+    }
+
+    // Combined Exercise + Professional Activity -> IDRS Activity Points (0, 10, 20, 30)
+    function computeIdrsActivityPoints(exercise, work) {
+      if (exercise === "Vigorous" || (exercise === "Moderate" && work === "Very Active")) {
+        return { pts: 0, label: `Vigorous / high combined activity (${exercise} exercise + ${work} work)` };
+      }
+      if (exercise === "Moderate" || work === "Very Active" || (exercise === "Mild" && work === "Active")) {
+        return { pts: 10, label: `Moderate combined activity (${exercise} exercise + ${work} work)` };
+      }
+      if (exercise === "Mild" || work === "Active" || work === "Moderate") {
+        return { pts: 20, label: `Mild combined activity (${exercise} exercise + ${work} work)` };
+      }
+      return { pts: 30, label: `Sedentary lifestyle (${exercise} exercise + ${work} work)` };
+    }
+
+    function calculateAll() {
+      const sex = getRadio("sex");
+      const age = parseFloat(document.getElementById("age").value) || 0;
+      const hCm = getHeightCm();
+      const wKg = getWeightKg();
+      const waistCm = getWaistCm();
+
+      if (age < 18 || hCm < 80 || wKg < 20 || waistCm < 30) {
+        alert("Please enter valid Age, Height, Weight, and Waist measurements before calculating.");
+        return;
+      }
+
+      const bmi = wKg / Math.pow(hCm / 100, 2);
+      const bmiCat = getIndianBMICategory(bmi);
+
+      const family = document.getElementById("family").value;
+      const pastSugar = document.getElementById("pastSugar").value;
+      const bpMeds = getRadio("bpMeds");
+      const gdm = sex === "Female" ? getRadio("gdm") : "No";
+      const exercise = document.getElementById("exerciseLevel").value;
+      const work = document.getElementById("workActivity").value;
+      const veg = getRadio("veg");
+      const smoking = getRadio("smoking");
+      const smokesPerWeek = parseInt(document.getElementById("smokesPerWeek").value, 10) || 0;
+      const drinking = getRadio("drinking");
+      const drinkFreq = document.getElementById("drinkFreq").value;
+      const drinkLitres = parseFloat(document.getElementById("drinkLitres").value) || 0;
+
+      // 1. IDRS (0-100)
+      let idrs = 0;
+      const reasons = [];
+
+      if (age >= 50) {
+        idrs += 30;
+        reasons.push(`<strong>Age ${age} yrs (≥ 50):</strong> +30 IDRS pts <span class="tag">Non-modifiable</span>`);
+      } else if (age >= 35) {
+        idrs += 20;
+        reasons.push(`<strong>Age ${age} yrs (35–49):</strong> +20 IDRS pts <span class="tag">Non-modifiable</span>`);
+      }
+
+      let centralObesity = false;
+      if (sex === "Male") {
+        if (waistCm >= 100) {
+          idrs += 20; centralObesity = true;
+          reasons.push(`<strong>Waist ${waistCm.toFixed(1)} cm (≥ 100 cm Male):</strong> +20 IDRS pts <span class="tag">Modifiable</span>`);
+        } else if (waistCm >= 90) {
+          idrs += 10; centralObesity = true;
+          reasons.push(`<strong>Waist ${waistCm.toFixed(1)} cm (90–99.9 cm Male):</strong> +10 IDRS pts <span class="tag">Modifiable</span>`);
+        }
+      } else {
+        if (waistCm >= 90) {
+          idrs += 20; centralObesity = true;
+          reasons.push(`<strong>Waist ${waistCm.toFixed(1)} cm (≥ 90 cm Female):</strong> +20 IDRS pts <span class="tag">Modifiable</span>`);
+        } else if (waistCm >= 80) {
+          idrs += 10; centralObesity = true;
+          reasons.push(`<strong>Waist ${waistCm.toFixed(1)} cm (80–89.9 cm Female):</strong> +10 IDRS pts <span class="tag">Modifiable</span>`);
+        }
+      }
+
+      const famPts = { "None": 0, "One parent": 10, "Both parents": 20 }[family];
+      if (famPts > 0) {
+        idrs += famPts;
+        reasons.push(`<strong>Family history (${family}):</strong> +${famPts} IDRS pts <span class="tag">Non-modifiable</span>`);
+      }
+
+      const actResult = computeIdrsActivityPoints(exercise, work);
+      idrs += actResult.pts;
+      if (actResult.pts > 0) {
+        reasons.push(`<strong>${actResult.label}:</strong> +${actResult.pts} IDRS pts <span class="tag">Modifiable</span>`);
+      }
+
+      const idrsTier = idrs >= 60 ? "High" : (idrs >= 30 ? "Moderate" : "Low");
+
+      // 2. FINDRISC (0-26)
+      let fin = 0;
+      if (age > 64) fin += 4; else if (age >= 55) fin += 3; else if (age >= 45) fin += 2;
+      if (bmi > 30) fin += 3; else if (bmi >= 25) fin += 1;
+      if (sex === "Male") { if (waistCm > 102) fin += 4; else if (waistCm >= 94) fin += 3; }
+      else { if (waistCm > 88) fin += 4; else if (waistCm >= 80) fin += 3; }
+      const isInactive = (exercise === "None" && (work === "Sedentary" || work === "Moderate"));
+      if (isInactive) fin += 2;
+      if (veg === "Not every day") fin += 1;
+      if (bpMeds === "Yes") fin += 2;
+      if (pastSugar === "Yes") fin += 5;
+      if (family !== "None") fin += 5;
+
+      let finTier = "Low", finPctLabel = "1% (1 in 100)", finPctNum = 1;
+      if (fin > 20) { finTier = "Very High"; finPctLabel = "50% (1 in 2)"; finPctNum = 50; }
+      else if (fin >= 15) { finTier = "High"; finPctLabel = "33% (1 in 3)"; finPctNum = 33; }
+      else if (fin >= 12) { finTier = "Moderate"; finPctLabel = "17% (1 in 6)"; finPctNum = 17; }
+      else if (fin >= 7) { finTier = "Slightly Elevated"; finPctLabel = "4% (1 in 25)"; finPctNum = 4; }
+
+      // 3. ADA (0-11)
+      let ada = 0;
+      if (age >= 60) ada += 3; else if (age >= 50) ada += 2; else if (age >= 40) ada += 1;
+      if (sex === "Male") ada += 1;
+      if (sex === "Female" && gdm === "Yes") ada += 1;
+      if (family !== "None") ada += 1;
+      if (bpMeds === "Yes") ada += 1;
+      if (isInactive) ada += 1;
+      if (bmi >= 40) ada += 3; else if (bmi >= 30) ada += 2; else if (bmi >= 25) ada += 1;
+      const adaTier = ada >= 5 ? "High" : "Low";
+
+      // Additional Clinical & Lifestyle Reasons
+      if (bmi >= 23.0) {
+        reasons.push(`<strong>Indian BMI ${bmi.toFixed(1)} kg/m² (${bmiCat}):</strong> Above Asian Indian cutoff (≥ 23) <span class="tag">Modifiable</span>`);
+      }
+      if (pastSugar === "Yes") {
+        reasons.push(`<strong>Past high blood sugar:</strong> +5 FINDRISC pts — strong predictor of progression <span class="tag">Clinical Flag</span>`);
+      }
+      if (bpMeds === "Yes") {
+        reasons.push(`<strong>Hypertension (regular BP meds):</strong> +2 FINDRISC, +1 ADA (Doddamani 2021 IDRS enhancer) <span class="tag">Clinical Flag</span>`);
+      }
+      if (sex === "Female" && gdm === "Yes") {
+        reasons.push(`<strong>History of Gestational Diabetes:</strong> +1 ADA (Doddamani 2021 IDRS enhancer) <span class="tag">Non-modifiable</span>`);
+      }
+      if (veg === "Not every day") {
+        reasons.push(`<strong>Low daily vegetables/fruits:</strong> +1 FINDRISC pt <span class="tag">Modifiable</span>`);
+      }
+      if (smoking === "Yes") {
+        reasons.push(`<strong>Smoking (${smokesPerWeek}/week):</strong> Increases insulin resistance & vascular risk <span class="tag">Modifiable</span>`);
+      }
+      if (drinking === "Yes") {
+        reasons.push(`<strong>Alcohol (${drinkFreq}, ${drinkLitres.toFixed(1)} L/week):</strong> Adds glycemic & hepatic load <span class="tag">Modifiable</span>`);
+      }
+
+      if (reasons.length === 0) {
+        reasons.push("No major risk factors detected across IDRS, FINDRISC, or ADA criteria.");
+      }
+
+      // Consensus Risk Tier
+      const highVotes = (idrs >= 60 ? 1 : 0) + (fin >= 15 ? 1 : 0) + (ada >= 5 ? 1 : 0);
+      let overallTier, bannerClass, barColor;
+      if (highVotes >= 2 || fin >= 15 || pastSugar === "Yes") {
+        overallTier = "HIGH RISK"; bannerClass = "risk-high"; barColor = "var(--danger-fg)";
+      } else if (highVotes === 1 || idrs >= 30 || fin >= 7) {
+        overallTier = "MODERATE RISK"; bannerClass = "risk-mod"; barColor = "var(--attention-fg)";
+      } else {
+        overallTier = "LOW RISK"; bannerClass = "risk-low"; barColor = "var(--success-fg)";
+      }
+
+      // --- LAB TEST SUGGESTIONS (Based on Risk + Research Protocols) ---
+      const labs = [];
+      if (overallTier === "HIGH RISK") {
+        labs.push("<strong>HbA1c (Glycated Hemoglobin):</strong> Measures 3-month average glucose (diagnostic cutoff ≥ 6.5%; prediabetes 5.7–6.4%).");
+        labs.push("<strong>Fasting Plasma Glucose (FPG):</strong> After 8–12 hours overnight fast (diagnostic cutoff ≥ 126 mg/dL).");
+        labs.push("<strong>2-Hour 75g OGTT:</strong> Strongly advised if FPG is borderline or if there is a history of Gestational Diabetes.");
+        if (bpMeds === "Yes" || centralObesity) {
+          labs.push("<strong>Fasting Lipid Profile & Renal Screen:</strong> Recommended alongside glycemic tests due to cardiometabolic risk.");
+        }
+      } else if (overallTier === "MODERATE RISK") {
+        labs.push("<strong>Fasting Plasma Glucose (FPG):</strong> Baseline screening test to rule out impaired fasting glucose (100–125 mg/dL).");
+        labs.push("<strong>HbA1c:</strong> Recommended if you have never been tested before or have a family history of diabetes.");
+      } else {
+        labs.push("<strong>No urgent lab test required.</strong> Repeat screening every <strong>1–3 years</strong> (or annually if age ≥ 35 or family history is positive).");
+      }
+
+      // --- PERSONALIZED ADVICE (Differs person to person) ---
+      const advice = [];
+      if (centralObesity) {
+        const target = sex === "Male" ? "< 90 cm (35.4 in)" : "< 80 cm (31.5 in)";
+        advice.push(`<strong>Target Central Obesity:</strong> Your waist (${waistCm.toFixed(1)} cm) exceeds the Indian threshold. Aim toward <strong>${target}</strong> via a modest calorie deficit and reduced refined carbs (white rice, maida, sugary tea/drinks).`);
+      }
+      if (bmi >= 23.0) {
+        advice.push(`<strong>Weight Management:</strong> Your BMI (${bmi.toFixed(1)} kg/m²) falls in the Indian <strong>${bmiCat}</strong> range. Losing 5–7% of body weight significantly lowers Type 2 diabetes progression.`);
+      }
+      if (exercise === "None" || exercise === "Mild") {
+        advice.push("<strong>Build Structured Exercise:</strong> Progress to at least <strong>150 minutes/week</strong> of brisk walking or moderate aerobic exercise plus 2 days/week of resistance training.");
+      }
+      if (work === "Sedentary") {
+        advice.push("<strong>Break Up Sitting Time:</strong> Since your work is sedentary, stand or walk for 3–5 minutes every 45–60 minutes to improve post-meal glucose uptake.");
+      }
+      if (veg === "Not every day") {
+        advice.push("<strong>Increase Daily Fiber:</strong> Add at least 2 servings of non-starchy vegetables and 1 whole fruit daily to slow post-meal blood sugar spikes.");
+      }
+      if (pastSugar === "Yes") {
+        advice.push("<strong>Follow Up Past Hyperglycemia:</strong> A prior elevated blood sugar reading is one of the strongest predictors in FINDRISC (+5 pts). Do not delay physician review.");
+      }
+      if (bpMeds === "Yes") {
+        advice.push("<strong>Co-Manage Blood Pressure & Glucose:</strong> Continue prescribed BP medication consistently and limit sodium intake (< 5 g salt/day); hypertension and diabetes share overlapping vascular risk (Doddamani et al., 2021).");
+      }
+      if (sex === "Female" && gdm === "Yes") {
+        advice.push("<strong>Post-GDM Surveillance:</strong> Women with prior Gestational Diabetes carry elevated lifelong T2DM risk; schedule periodic FPG/HbA1c checks even if current symptoms are absent.");
+      }
+      if (smoking === "Yes") {
+        advice.push(`<strong>Smoking Cessation (${smokesPerWeek}/week):</strong> Nicotine worsens insulin resistance and accelerates microvascular complications. Seek structured cessation support.`);
+      }
+      if (drinking === "Yes") {
+        advice.push(`<strong>Reduce Alcohol (${drinkFreq}, ${drinkLitres.toFixed(1)} L/week):</strong> Cut back on alcohol volume and avoid sugary mixers to reduce visceral fat and glycemic swings.`);
+      }
+      if (advice.length === 0) {
+        advice.push("<strong>Maintain Protective Habits:</strong> Your current activity, waist size, and lifestyle profile are protective. Keep up regular exercise and balanced meals.");
+      }
+
+      // Render Results
+      document.getElementById("placeholder").classList.add("hidden");
+      document.getElementById("resultPanel").classList.remove("hidden");
+
+      const banner = document.getElementById("riskBanner");
+      banner.className = `risk-banner ${bannerClass}`;
+      document.getElementById("riskTitle").textContent = overallTier;
+      document.getElementById("findriscPctLine").textContent = `FINDRISC 10-Yr Risk: ${finPctLabel}`;
+
+      const fill = document.getElementById("progressFill");
+      fill.style.width = `${Math.min(Math.max(finPctNum * 2, 10), 100)}%`;
+      fill.style.backgroundColor = barColor;
+
+      document.getElementById("mIdrs").textContent = `${idrs} / 100`;
+      document.getElementById("mIdrsTier").textContent = idrsTier;
+      document.getElementById("mFin").textContent = `${fin} / 26`;
+      document.getElementById("mFinTier").textContent = finTier;
+      document.getElementById("mAda").textContent = `${ada} / 11`;
+      document.getElementById("mAdaTier").textContent = adaTier;
+
+      document.getElementById("reasonsList").innerHTML = reasons.map(r => `<li>${r}</li>`).join("");
+      document.getElementById("labTestsList").innerHTML = labs.map(l => `<li>${l}</li>`).join("");
+      document.getElementById("adviceList").innerHTML = advice.map(a => `<li>${a}</li>`).join("");
+    }
+
+    // Init
+    updateMetrics();
+    updateUI();
+  </script>
+</body>
+</html>
